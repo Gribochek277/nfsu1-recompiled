@@ -284,7 +284,7 @@ public final class LauncherActivity extends Activity {
         for (int i = 0; i < items.length; i++)
             items[i] = GameOptions.GAMEPAD_ACTION_TITLES[i] + ": " + GameOptions.GAMEPAD_BUTTON_NAMES[map[i]];
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Мапінг геймпада")
+                .setCustomTitle(gamepadMapTitle())
                 .setItems(items, (dialog, which) -> chooseGamepadButton(which))
                 .setNeutralButton("Скинути", (dialog, which) -> {
                     GameOptions.resetGamepadMap(this);
@@ -292,6 +292,27 @@ public final class LauncherActivity extends Activity {
                 })
                 .setNegativeButton("Закрити", null)
                 .show();
+    }
+
+    private android.view.View gamepadMapTitle() {
+        float density = getResources().getDisplayMetrics().density;
+        android.widget.LinearLayout box = new android.widget.LinearLayout(this);
+        box.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int padding = Math.round(22 * density);
+        box.setPadding(padding, padding, padding, 0);
+        android.widget.TextView title = new android.widget.TextView(this);
+        title.setText("Мапінг геймпада");
+        title.setTextSize(20);
+        title.setTextColor(0xFFFFFFFF);
+        title.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        android.widget.TextView note = new android.widget.TextView(this);
+        note.setText("Режим «Як клавіатура». RT — газ, LT — гальмо; стік і D-pad — керування.");
+        note.setTextSize(13);
+        note.setTextColor(0xCCFFFFFF);
+        note.setPadding(0, Math.round(4 * density), 0, 0);
+        box.addView(title);
+        box.addView(note);
+        return box;
     }
 
     private void chooseGamepadButton(int action) {

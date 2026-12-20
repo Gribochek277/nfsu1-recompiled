@@ -55,23 +55,32 @@ final class GameOptions {
     };
 
     // Gamepad button remapping for the keyboard-emulation mode. Buttons are the
-    // native GamepadInput::Button indices: A, B, X, Y, L1, R1, L2, R2, Start.
+    // native GamepadInput::Button indices: A, B, X, Y, L1, R1, L2, R2, Start,
+    // Select, ThumbL, ThumbR (the D-pad and sticks are fixed driving controls).
     static final String GAMEPAD_MAP = "gamepad_map";
     static final String[] GAMEPAD_ACTION_TITLES = {
-            "Ручник", "Нітро", "Камера", "Огляд назад", "Передача вгору", "Передача вниз", "Пауза"
+            "Ручник", "Нітро", "Камера", "Огляд назад", "Передача вгору", "Передача вниз",
+            "Скидання авто", "Пауза"
     };
-    static final String[] GAMEPAD_BUTTON_NAMES = {"A", "B", "X", "Y", "LB (L1)", "RB (R1)", "LT (L2)", "RT (R2)", "Start"};
-    static final int[] GAMEPAD_DEFAULT_MAP = {0, 1, 2, 3, 5, 4, 8};
+    static final String[] GAMEPAD_BUTTON_NAMES = {
+            "A", "B", "X", "Y", "LB (L1)", "RB (R1)", "LT (L2)", "RT (R2)",
+            "Start", "Back / Select", "L3 (лівий стік)", "R3 (правий стік)"
+    };
+    static final int[] GAMEPAD_DEFAULT_MAP = {0, 1, 2, 3, 5, 4, 9, 8};
 
     static int[] gamepadMap(Context context) {
         int[] map = GAMEPAD_DEFAULT_MAP.clone();
         String saved = prefs(context).getString(GAMEPAD_MAP, "");
         if (saved != null && !saved.isEmpty()) {
             String[] parts = saved.split(",");
-            for (int i = 0; i < map.length && i < parts.length; i++) {
+            // Saved mappings from before the Reset action had 7 slots: slot 6 was Pause.
+            boolean olderFormat = parts.length == GAMEPAD_ACTION_TITLES.length - 1;
+            for (int i = 0; i < parts.length; i++) {
+                int slot = olderFormat && i == 6 ? 7 : i;
+                if (slot >= map.length) break;
                 try {
                     int button = Integer.parseInt(parts[i].trim());
-                    if (button >= 0 && button < GAMEPAD_BUTTON_NAMES.length) map[i] = button;
+                    if (button >= 0 && button < GAMEPAD_BUTTON_NAMES.length) map[slot] = button;
                 } catch (NumberFormatException ignored) { }
             }
         }
