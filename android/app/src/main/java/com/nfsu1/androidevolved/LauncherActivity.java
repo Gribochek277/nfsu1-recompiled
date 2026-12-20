@@ -285,7 +285,6 @@ public final class LauncherActivity extends Activity {
             items[i] = GameOptions.GAMEPAD_ACTION_TITLES[i] + ": " + GameOptions.GAMEPAD_BUTTON_NAMES[map[i]];
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle("Мапінг геймпада")
-                .setMessage("Діє для режиму «Як клавіатура». RT — газ, LT — гальмо.")
                 .setItems(items, (dialog, which) -> chooseGamepadButton(which))
                 .setNeutralButton("Скинути", (dialog, which) -> {
                     GameOptions.resetGamepadMap(this);
