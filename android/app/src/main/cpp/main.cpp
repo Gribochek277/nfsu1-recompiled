@@ -370,7 +370,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_nfsu1_androidevolved_GameActivity_nat
     customVulkanDriver=true;
     void* handle=nfsOpenVulkan(h.c_str(),t.c_str(),d.c_str(),l.c_str());
     auto entry=nfsVulkanEntry(handle);
-    if(!entry){customVulkanError="No se pudo cargar el driver Vulkan "+l+". Elige el driver del sistema en el launcher.";return;}
+    if(!entry){customVulkanError="Не вдалося завантажити драйвер Vulkan "+l+". Виберіть системний драйвер у лаунчері.";return;}
     dxvkAndroidSetInstanceProcAddr(entry);
 }
 static void configurePipelineCache(android_app* app){
@@ -429,7 +429,7 @@ void android_main(android_app* app) {
             auto status=host.guestWorker.status();
             if(status!=host.guestStatus){
                 host.guestStatus=status;
-                showStatus(app,("Datos accesibles: memoria interna/nfsu1\nVulkan 1.1: presentación activa\n"+status).c_str());
+                showStatus(app,("Дані доступні: внутрішня пам'ять/nfsu1\nVulkan 1.1: показ активний\n"+status).c_str());
             }
             if (host.renderer.device&&!host.renderer.draw()) host.renderer.stop();
         } catch (const std::exception& e) {

@@ -47,7 +47,7 @@ final class Diagnostics {
                 int reason = exit.getReason();
                 if (reason == ApplicationExitInfo.REASON_CRASH || reason == ApplicationExitInfo.REASON_CRASH_NATIVE
                         || reason == ApplicationExitInfo.REASON_ANR) {
-                    return (reason == ApplicationExitInfo.REASON_ANR ? "El juego dejó de responder" : "El juego se cerró inesperadamente")
+                    return (reason == ApplicationExitInfo.REASON_ANR ? "Гра перестала відповідати" : "Гра несподівано завершилася")
                             + (exit.getDescription() == null ? "" : " (" + exit.getDescription() + ")");
                 }
             }
@@ -63,16 +63,16 @@ final class Diagnostics {
         GpuDrivers.Driver driver = GpuDrivers.selected(context);
         return "NFSU1 Android Evolved " + ReleaseUpdates.installed(context)
                 + "\nAPK ABI: " + (Process.is64Bit() ? "arm64-v8a" : "armeabi-v7a")
-                + "\nTeléfono: " + Build.MANUFACTURER + " " + Build.MODEL
+                + "\nТелефон: " + Build.MANUFACTURER + " " + Build.MODEL
                 + "\nAndroid: " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")"
                 + "\nSoC: " + (Build.VERSION.SDK_INT >= 31 ? Build.SOC_MANUFACTURER + " " + Build.SOC_MODEL : Build.HARDWARE)
-                + "\nDriver Vulkan: " + (driver == null ? "Sistema" : driver.name)
+                + "\nDriver Vulkan: " + (driver == null ? "Системний" : driver.name)
                 + "\nMods: " + GameMods.describe(GameOptions.get(context, GameOptions.MODS).equals("on")) + "\n";
     }
 
     static File createReport(Context context) throws Exception {
         File directory = new File(context.getCacheDir(), "reports");
-        if (!directory.isDirectory() && !directory.mkdirs()) throw new IOException("No se pudo crear el informe.");
+        if (!directory.isDirectory() && !directory.mkdirs()) throw new IOException("Не вдалося створити звіт.");
         File[] old = directory.listFiles();
         if (old != null) for (File file : old)
             if (file.isFile() && file.lastModified() < System.currentTimeMillis() - TimeUnit.DAYS.toMillis(7)) file.delete();
@@ -80,8 +80,8 @@ final class Diagnostics {
         File report = new File(directory, "NFSU1-diagnostico-" + date + ".zip");
         try (ZipOutputStream zip = new ZipOutputStream(new FileOutputStream(report))) {
             StringBuilder info = new StringBuilder(summary(context));
-            info.append("Fecha: ").append(new Date()).append("\nABI: ").append(Arrays.toString(Build.SUPPORTED_ABIS))
-                    .append("\n\nOpciones:\n");
+            info.append("Дата: ").append(new Date()).append("\nABI: ").append(Arrays.toString(Build.SUPPORTED_ABIS))
+                    .append("\n\nПараметри:\n");
             for (GameOptions.Option option : GameOptions.ALL)
                 info.append(option.key).append('=').append(GameOptions.get(context, option.key)).append('\n');
             info.append("language=").append(GameOptions.language(context)).append('\n');
@@ -113,7 +113,7 @@ final class Diagnostics {
             // Two sessions back at most, and said so: the report may be about something else.
             if (STOPPED.matcher(session).find()) {
                 text = session + (name.equals("game.log") ? "" : session.substring(session.lastIndexOf('\n', session.length() - 2) + 1)
-                        .replaceFirst(" [VDIWEF] (\\S+) : .*", " E $1 : (Registro de una sesión anterior: " + name + ")"));
+                        .replaceFirst(" [VDIWEF] (\\S+) : .*", " E $1 : (Журнал попередньої сесії: " + name + ")"));
                 break;
             }
         }
@@ -220,9 +220,9 @@ final class Diagnostics {
         }
         String text(int errorLines, int tailLines) {
             List<String> shownErrors = last(errors, errorLines), shownTail = last(tail, tailLines);
-            return (shownErrors.isEmpty() ? "(sin líneas de error)" : String.join("\n", shownErrors))
-                    + (frame == null ? "" : "\nÚltimo fotograma: " + frame)
-                    + (shownTail.isEmpty() ? "" : "\n--- últimas líneas del juego ---\n" + String.join("\n", shownTail));
+            return (shownErrors.isEmpty() ? "(немає рядків помилок)" : String.join("\n", shownErrors))
+                    + (frame == null ? "" : "\nОстанній кадр: " + frame)
+                    + (shownTail.isEmpty() ? "" : "\n--- останні рядки гри ---\n" + String.join("\n", shownTail));
         }
     }
 
@@ -235,12 +235,12 @@ final class Diagnostics {
 
     static Issue issue(Context context, String crash) {
         ErrorLog log = new ErrorLog(context);
-        String title = "[Android] " + Build.MODEL + ": " + (crash == null ? "" : "cierre inesperado");
+        String title = "[Android] " + Build.MODEL + ": " + (crash == null ? "" : "несподіване завершення");
         int errors = log.errors.size(), tail = Math.min(log.tail.size(), 40);
         while (true) {
-            String body = "### Qué ocurrió\n" + (crash == null ? "" : crash + "\n") + "\n### Pasos para reproducirlo\n\n"
-                    + "### Dispositivo\n" + summary(context)
-                    + "\n### Resumen técnico\n```\n" + log.text(errors, tail) + "\n```\n";
+            String body = "### Що сталося\n" + (crash == null ? "" : crash + "\n") + "\n### Кроки для відтворення\n\n"
+                    + "### Пристрій\n" + summary(context)
+                    + "\n### Технічний підсумок\n```\n" + log.text(errors, tail) + "\n```\n";
             // Form encoding: a space is "+", not "%20", so about a fifth more log fits.
             String link = ISSUES + "?title=" + encode(title) + "&body=" + encode(body);
             if (link.length() <= URL_BUDGET || (tail == 0 && errors <= 1))
@@ -262,17 +262,17 @@ final class Diagnostics {
         values.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS + "/NFSU1");
         android.content.ContentResolver resolver = context.getContentResolver();
         Uri target = resolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
-        if (target == null) throw new IOException("No se pudo crear el archivo en Descargas.");
+        if (target == null) throw new IOException("Не вдалося створити файл у папці «Завантаження».");
         try (InputStream input = new java.io.FileInputStream(report);
              java.io.OutputStream output = resolver.openOutputStream(target, "w")) {
-            if (output == null) throw new IOException("No se pudo escribir en Descargas.");
+            if (output == null) throw new IOException("Не вдалося записати в папку «Завантаження».");
             byte[] buffer = new byte[65536];
             for (int n; (n = input.read(buffer)) != -1;) output.write(buffer, 0, n);
         } catch (IOException error) {
             resolver.delete(target, null, null);
             throw error;
         }
-        return "Descargas/NFSU1/" + report.getName();
+        return "Завантаження/NFSU1/" + report.getName();
     }
 
     private static void add(ZipOutputStream zip, String name, byte[] data) throws IOException {
@@ -331,7 +331,7 @@ final class Diagnostics {
                                     readLimited(trace));
                             traceAdded = true;
                         }
-                    } catch (IOException error) { info.append("Traza no disponible: ").append(error).append('\n'); }
+                    } catch (IOException error) { info.append("Трасування недоступне: ").append(error).append('\n'); }
                 }
             }
         } catch (RuntimeException error) { info.append(error); }

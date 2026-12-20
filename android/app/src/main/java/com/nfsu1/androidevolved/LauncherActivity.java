@@ -69,10 +69,10 @@ public final class LauncherActivity extends Activity {
     /** First launch after an update: the installed version's release notes from GitHub. */
     private void showWhatsNew(String version) {
         AlertDialog dialog = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("¡Actualizado a la versión " + version + "!")
-                .setMessage("Cargando las novedades…")
-                .setPositiveButton("Aceptar", (d, which) -> ReleaseUpdates.whatsNewSeen(this))
-                .setNeutralButton("Ver en GitHub", (d, which) -> {
+                .setTitle("Оновлено до версії " + version + "!")
+                .setMessage("Завантаження списку змін…")
+                .setPositiveButton("Гаразд", (d, which) -> ReleaseUpdates.whatsNewSeen(this))
+                .setNeutralButton("Переглянути на GitHub", (d, which) -> {
                     ReleaseUpdates.whatsNewSeen(this);
                     openUrl(Uri.parse("https://github.com/codepdbh/nfsu1-recompiled/releases/tag/v" + Uri.encode(version)));
                 })
@@ -84,7 +84,7 @@ public final class LauncherActivity extends Activity {
             int start = notes == null ? -1 : notes.indexOf("Novedades");
             if (start > 0) notes = notes.substring(start);
             dialog.setMessage(notes != null ? notes
-                    : "No se pudieron cargar las novedades (sin conexión o aún no publicadas). Puedes verlas en GitHub.");
+                    : "Не вдалося завантажити список змін (немає з’єднання або ще не опубліковано). Можна переглянути на GitHub.");
         });
     }
 
@@ -96,9 +96,9 @@ public final class LauncherActivity extends Activity {
         if (crash != null) {
             Diagnostics.acknowledgeCrashes(this);
             new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("El juego se cerró").setMessage(crash + ".\n\n¿Quieres enviar el registro completo a GitHub para que se pueda corregir?")
-                    .setPositiveButton("Reportar en GitHub", (dialog, which) -> prepareReport(crash))
-                    .setNegativeButton("Ahora no", null).show();
+                    .setTitle("Гра аварійно завершилася").setMessage(crash + ".\n\nНадіслати повний журнал на GitHub, щоб помилку виправили?")
+                    .setPositiveButton("Повідомити на GitHub", (dialog, which) -> prepareReport(crash))
+                    .setNegativeButton("Не зараз", null).show();
         }
     }
 
@@ -136,7 +136,7 @@ public final class LauncherActivity extends Activity {
         titles.setOrientation(LinearLayout.VERTICAL);
         titles.setPadding(dp(14), 0, 0, 0);
         titles.addView(label("Need for Speed Underground", 18, Color.WHITE, true));
-        titles.addView(label("PC · recompilado de forma nativa para Android", 12, 0x99FFFFFF, false));
+        titles.addView(label("PC · нативно перекомпільовано для Android", 12, 0x99FFFFFF, false));
         header.addView(titles);
         left.addView(header, new LinearLayout.LayoutParams(-1, -2));
 
@@ -144,7 +144,7 @@ public final class LauncherActivity extends Activity {
         LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(-1, -2);
         cardParams.topMargin = dp(8);
         left.addView(card, cardParams);
-        card.addView(label("ARCHIVOS DEL JUEGO", 12, ACCENT, true));
+        card.addView(label("ФАЙЛИ ГРИ", 12, ACCENT, true));
         status = label("", 13, 0xDDFFFFFF, false);
         status.setPadding(0, dp(4), 0, dp(6));
         card.addView(status);
@@ -152,19 +152,19 @@ public final class LauncherActivity extends Activity {
         checksList.setOrientation(LinearLayout.VERTICAL);
         card.addView(checksList);
 
-        play = actionButton("JUGAR", true);
+        play = actionButton("ГРАТИ", true);
         play.setOnClickListener(view -> play());
         LinearLayout.LayoutParams playParams = new LinearLayout.LayoutParams(-1, dp(54));
         playParams.topMargin = dp(8);
         left.addView(play, playParams);
 
-        access = actionButton("Permitir acceso a memoria interna/nfsu1", false);
+        access = actionButton("Дозволити доступ до внутрішньої пам’яті/nfsu1", false);
         access.setOnClickListener(view -> requestAccess());
         LinearLayout.LayoutParams accessParams = new LinearLayout.LayoutParams(-1, dp(46));
         accessParams.topMargin = dp(10);
         left.addView(access, accessParams);
 
-        Button channel = actionButton("Canal del desarrollador oficial", false);
+        Button channel = actionButton("Офіційний канал розробника", false);
         channel.setOnClickListener(view -> openChannel());
         LinearLayout.LayoutParams channelParams = new LinearLayout.LayoutParams(-1, dp(46));
         channelParams.topMargin = dp(10);
@@ -175,8 +175,8 @@ public final class LauncherActivity extends Activity {
         LinearLayout.LayoutParams rightParams = new LinearLayout.LayoutParams(0, -1, 1f);
         rightParams.leftMargin = dp(24);
         columns.addView(right, rightParams);
-        right.addView(label("OPCIONES", 12, ACCENT, true));
-        TextView note = label("Se aplican al pulsar JUGAR.", 12, 0x88FFFFFF, false);
+        right.addView(label("ПАРАМЕТРИ", 12, ACCENT, true));
+        TextView note = label("Застосовуються після натискання ГРАТИ.", 12, 0x88FFFFFF, false);
         note.setPadding(0, dp(2), 0, dp(4));
         right.addView(note);
         ScrollView scroll = new ScrollView(this);
@@ -196,19 +196,19 @@ public final class LauncherActivity extends Activity {
         StringBuilder missing = new StringBuilder();
         for (String folder : new String[] {"GLOBAL", "TRACKS", "CARS", "FRONTEND", "LANGUAGES"})
             if (!(allowed && new File(root, folder).isDirectory())) missing.append(missing.length() == 0 ? "" : ", ").append(folder);
-        addCheck(missing.length() == 0 ? "Carpetas del juego" : "Faltan carpetas: " + missing, missing.length() == 0, true);
+        addCheck(missing.length() == 0 ? "Папки гри" : "Відсутні папки: " + missing, missing.length() == 0, true);
         // Without it the game has no text: JUGAR stays off, so say which file is missing.
         boolean language = allowed && !languages().isEmpty();
-        if (exe && !language) addCheck("Falta LANGUAGES/<idioma>.bin", false, true);
+        if (exe && !language) addCheck("Відсутній LANGUAGES/<мова>.bin", false, true);
         boolean ready = exe && language;
-        status.setText(!allowed ? "Permite el acceso a archivos para leer memoria interna/nfsu1."
-                : ready ? "Memoria interna/nfsu1" : "Copia los archivos de tu juego en memoria interna/nfsu1.");
+        status.setText(!allowed ? "Дозвольте доступ до файлів, щоб читати внутрішню пам’ять/nfsu1."
+                : ready ? "Внутрішня пам’ять/nfsu1" : "Скопіюйте файли гри у внутрішню пам’ять/nfsu1.");
         if (ready) {
             // The mods folder (GameMods): created with its instructions, its mods listed here.
             GameMods.prepare();
             List<String> mods = GameMods.names();
             if (!mods.isEmpty()) addCheck(GameOptions.get(this, GameOptions.MODS).equals("on")
-                    ? String.format("Mods: %s", String.join(", ", mods)) : String.format("Mods desactivados en Opciones (%d en la carpeta)", mods.size()), true, true);
+                    ? String.format("Моди: %s", String.join(", ", mods)) : String.format("Моди вимкнено в параметрах (%d у папці)", mods.size()), true, true);
         }
         play.setEnabled(ready);
         play.setAlpha(ready ? 1f : .45f);
@@ -221,16 +221,16 @@ public final class LauncherActivity extends Activity {
         GpuDrivers.Driver driver = GpuDrivers.selected(this);
         // Custom drivers (libadrenotools) exist only in the 64-bit build.
         if (android.os.Process.is64Bit())
-            optionsList.addView(optionRow("Driver Vulkan", driver == null ? "Del sistema" : driver.name, this::chooseDriver));
-        optionsList.addView(optionRow("Probar driver", "GPU y funciones Vulkan", () -> probeDriver(false)));
-        optionsList.addView(optionRow("Idioma", languageLabel(), this::chooseLanguage));
-        optionsList.addView(optionRow("Reiniciar caché gráfica", "Regenerar shaders", () -> GraphicsCache.prompt(this)));
+            optionsList.addView(optionRow("Драйвер Vulkan", driver == null ? "Системний" : driver.name, this::chooseDriver));
+        optionsList.addView(optionRow("Перевірити драйвер", "GPU і функції Vulkan", () -> probeDriver(false)));
+        optionsList.addView(optionRow("Мова", languageLabel(), this::chooseLanguage));
+        optionsList.addView(optionRow("Скинути кеш графіки", "Перегенерувати шейдери", () -> GraphicsCache.prompt(this)));
         for (GameOptions.Option option : GameOptions.ALL)
             optionsList.addView(optionRow(option.title, option.label(GameOptions.get(this, option.key)), () -> chooseOption(option)));
-        optionsList.addView(optionRow("Servidor online", GameOptions.onlineServer(this), this::chooseOnlineServer));
-        optionsList.addView(optionRow("Buscar actualizaciones",
-                checkingUpdates ? "Comprobando GitHub…" : "Versión " + ReleaseUpdates.installed(this), () -> checkUpdates(true)));
-        optionsList.addView(optionRow("Reportar un problema", "Log completo a GitHub", () -> prepareReport(null)));
+        optionsList.addView(optionRow("Онлайн-сервер", GameOptions.onlineServer(this), this::chooseOnlineServer));
+        optionsList.addView(optionRow("Перевірити оновлення",
+                checkingUpdates ? "Перевірка GitHub…" : "Версія " + ReleaseUpdates.installed(this), () -> checkUpdates(true)));
+        optionsList.addView(optionRow("Повідомити про проблему", "Повний журнал на GitHub", () -> prepareReport(null)));
     }
 
     // ---- Options ---------------------------------------------------------------------------------------
@@ -251,18 +251,18 @@ public final class LauncherActivity extends Activity {
 
     private void chooseLanguage() {
         List<String[]> found = allowed() ? languages() : new ArrayList<>();
-        if (found.isEmpty()) { message("Idioma", "No se encontraron idiomas en memoria interna/nfsu1/LANGUAGES."); return; }
+        if (found.isEmpty()) { message("Мова", "Не знайдено мов у внутрішній пам’яті/nfsu1/LANGUAGES."); return; }
         String[] names = new String[found.size()];
         int checked = 0;
         for (int i = 0; i < names.length; i++) {
             names[i] = found.get(i)[0];
             if (found.get(i)[1].equals(GameOptions.language(this))) checked = i;
         }
-        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Idioma")
+        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Мова")
                 .setSingleChoiceItems(names, checked, (dialog, which) -> {
                     GameOptions.prefs(this).edit().putString(GameOptions.LANGUAGE, found.get(which)[1]).apply();
                     dialog.dismiss(); refreshOptions();
-                }).setNegativeButton("Cancelar", null).show();
+                }).setNegativeButton("Скасувати", null).show();
     }
 
     private void chooseOption(GameOptions.Option option) {
@@ -273,7 +273,7 @@ public final class LauncherActivity extends Activity {
                 .setSingleChoiceItems(option.labels, checked, (dialog, which) -> {
                     GameOptions.set(this, option.key, option.values[which]);
                     dialog.dismiss(); refreshOptions();
-                }).setNegativeButton("Cancelar", null).show();
+                }).setNegativeButton("Скасувати", null).show();
     }
 
     private void chooseOnlineServer() {
@@ -286,20 +286,20 @@ public final class LauncherActivity extends Activity {
         int pad = (int) (20 * getResources().getDisplayMetrics().density);
         box.setPadding(pad, pad / 2, pad, 0);
         box.addView(input);
-        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Servidor online")
-                .setMessage("El modo online del juego (EA Nation) se conecta a este servidor de la comunidad en lugar de los servidores de EA, ya cerrados.")
+        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Онлайн-сервер")
+                .setMessage("Онлайн-режим гри (EA Nation) підключається до цього сервера спільноти замість серверів EA, які вже закриті.")
                 .setView(box)
-                .setPositiveButton("Guardar", (dialog, which) -> {
+                .setPositiveButton("Зберегти", (dialog, which) -> {
                     String value = input.getText().toString().trim();
-                    if (!GameOptions.validServer(value)) { message("Servidor online", "\"" + value + "\" no es un nombre de servidor válido."); return; }
+                    if (!GameOptions.validServer(value)) { message("Онлайн-сервер", "\"" + value + "\" — недійсне ім’я сервера."); return; }
                     GameOptions.prefs(this).edit().putString(GameOptions.ONLINE_SERVER, value).apply();
                     refreshOptions();
                 })
-                .setNeutralButton("Restaurar", (dialog, which) -> {
+                .setNeutralButton("Відновити", (dialog, which) -> {
                     GameOptions.prefs(this).edit().remove(GameOptions.ONLINE_SERVER).apply();
                     refreshOptions();
                 })
-                .setNegativeButton("Cancelar", null).show();
+                .setNegativeButton("Скасувати", null).show();
     }
 
     /** Title of the driver dialog: this phone's GPU and the driver that suits it (GpuAdvice). */
@@ -311,7 +311,7 @@ public final class LauncherActivity extends Activity {
         int padding = Math.round(22 * density);
         box.setPadding(padding, padding, padding, Math.round(6 * density));
         android.widget.TextView title = new android.widget.TextView(this);
-        title.setText("Driver Vulkan");
+        title.setText("Драйвер Vulkan");
         title.setTextSize(20);
         title.setTextColor(0xFFFFFFFF);
         title.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
@@ -328,7 +328,7 @@ public final class LauncherActivity extends Activity {
     private void chooseDriver() {
         List<GpuDrivers.Driver> drivers = GpuDrivers.list(this);
         String[] names = new String[drivers.size() + 1];
-        names[0] = "Driver del sistema";
+        names[0] = "Системний драйвер";
         int selected = 0;
         for (int i = 0; i < drivers.size(); ++i) {
             names[i + 1] = drivers.get(i).name;
@@ -340,18 +340,18 @@ public final class LauncherActivity extends Activity {
                     refreshOptions(); dialog.dismiss();
                     String renderer = GpuAdvice.renderer(this);
                     if (which > 0 && GpuAdvice.mismatched(GpuAdvice.family(renderer), drivers.get(which - 1).name))
-                        message("Driver Vulkan", String.format(java.util.Locale.ROOT, "Este driver no es para tu GPU (%s): el juego probablemente no arrancará. Elige el driver del sistema o uno hecho para tu GPU.", renderer));
+                        message("Драйвер Vulkan", String.format(java.util.Locale.ROOT, "Цей драйвер не для вашої GPU (%s): гра, ймовірно, не запуститься. Виберіть системний драйвер або драйвер для вашої GPU.", renderer));
                 })
-                .setPositiveButton("Importar ZIP", (dialog, which) -> startActivityForResult(
+                .setPositiveButton("Імпортувати ZIP", (dialog, which) -> startActivityForResult(
                         new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE),
                         REQUEST_DRIVER_ZIP))
-                .setNeutralButton("Eliminar seleccionado", (dialog, which) -> {
+                .setNeutralButton("Видалити вибраний", (dialog, which) -> {
                     GpuDrivers.Driver driver = GpuDrivers.selected(this);
                     if (driver == null) return;
                     try { GpuDrivers.remove(this, driver); refreshOptions(); }
-                    catch (java.io.IOException error) { message("Driver Vulkan", error.getMessage()); }
+                    catch (java.io.IOException error) { message("Драйвер Vulkan", error.getMessage()); }
                 })
-                .setNegativeButton("Volver", null).show();
+                .setNegativeButton("Назад", null).show();
     }
 
     private void probeDriver(boolean thenPlay) {
@@ -370,39 +370,39 @@ public final class LauncherActivity extends Activity {
             // probe checks may still run the game (issue #1107), so offer it.
             boolean wantedToPlay = playAfterProbe && !failed;
             playAfterProbe = false;
-            String text = failed ? "No se pudo usar el driver: " + gpu.optString("probeError", "error al iniciar Vulkan.")
+            String text = failed ? "Не вдалося використати драйвер: " + gpu.optString("probeError", "помилка запуску Vulkan.")
                     : "GPU: " + gpu.optString("gpu") + "\nVulkan: " + gpu.optString("vulkan")
-                      + "\nDriver: " + gpu.optString("driverName", "—") + " " + gpu.optString("driverInfo", "")
-                      + "\nTexturas BC: " + (gpu.optBoolean("bcTextures") ? "en la GPU" : "se convierten en la CPU")
+                      + "\nДрайвер: " + gpu.optString("driverName", "—") + " " + gpu.optString("driverInfo", "")
+                      + "\nТекстури BC: " + (gpu.optBoolean("bcTextures") ? "на GPU" : "конвертуються на CPU")
                       + (gpu.optString("vertexFormatsMissing").isEmpty() ? ""
-                              : "\nTipos de vértice sin soporte: " + gpu.optString("vertexFormatsMissing"))
-                      + "\n" + (gpu.optBoolean("compatible") ? "Compatible con el juego."
-                              : "Faltan funciones: " + gpu.optJSONArray("missing"));
+                              : "\nНепідтримувані типи вершин: " + gpu.optString("vertexFormatsMissing"))
+                      + "\n" + (gpu.optBoolean("compatible") ? "Сумісно з грою."
+                              : "Бракує функцій: " + gpu.optJSONArray("missing"));
             new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Prueba del driver Vulkan").setMessage(text).setPositiveButton("Aceptar", null)
-                    .setNeutralButton("Usar driver del sistema", (dialog, which) -> { GpuDrivers.select(this, ""); refreshOptions(); })
-                    .setNegativeButton(wantedToPlay ? "Jugar igualmente" : null, wantedToPlay ? (dialog, which) -> launch() : null)
+                    .setTitle("Перевірка драйвера Vulkan").setMessage(text).setPositiveButton("Гаразд", null)
+                    .setNeutralButton("Використати системний драйвер", (dialog, which) -> { GpuDrivers.select(this, ""); refreshOptions(); })
+                    .setNegativeButton(wantedToPlay ? "Грати все одно" : null, wantedToPlay ? (dialog, which) -> launch() : null)
                     .show();
-        } catch (Exception error) { message("Prueba del driver Vulkan", "Diagnóstico no válido: " + error.getMessage()); }
+        } catch (Exception error) { message("Перевірка драйвера Vulkan", "Неприпустима діагностика: " + error.getMessage()); }
     }
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQUEST_DRIVER_PROBE) {
             showDriverReport(resultCode == RESULT_OK && data != null ? data.getStringExtra("gpu_report")
-                    : "{\"probeError\":\"La prueba se cerró o fue cancelada.\",\"driverLoadFailed\":true}");
+                    : "{\"probeError\":\"Перевірку закрито або скасовано.\",\"driverLoadFailed\":true}");
         } else if (requestCode == REQUEST_DRIVER_ZIP && resultCode == RESULT_OK && data != null && data.getData() != null) {
             Uri zip = data.getData();
-            status.setText("Importando driver Vulkan…");
+            status.setText("Імпорт драйвера Vulkan…");
             worker.execute(() -> {
                 try {
                     GpuDrivers.Driver driver = GpuDrivers.importZip(this, zip);
                     main.post(() -> {
                         GpuDrivers.select(this, driver.id); refresh();
-                        status.setText("Driver importado: " + driver.name + ". Usa Probar driver para comprobarlo.");
+                        status.setText("Драйвер імпортовано: " + driver.name + ". Натисніть «Перевірити драйвер», щоб перевірити.");
                     });
                 } catch (Exception error) {
-                    main.post(() -> { refresh(); message("Driver Vulkan", "No se pudo importar el driver: " + error.getMessage()); });
+                    main.post(() -> { refresh(); message("Драйвер Vulkan", "Не вдалося імпортувати драйвер: " + error.getMessage()); });
                 }
             });
         }
@@ -418,21 +418,21 @@ public final class LauncherActivity extends Activity {
             checkingUpdates = false;
             if (isFinishing() || isDestroyed()) return;
             refreshOptions();
-            if (result.error != null) { if (manual) message("Actualizaciones", result.error); return; }
+            if (result.error != null) { if (manual) message("Оновлення", result.error); return; }
             if (!ReleaseVersion.newer(result.tag, ReleaseUpdates.installed(this))) {
-                if (manual) message("Actualizaciones", "Tienes la versión " + ReleaseUpdates.installed(this)
-                        + ". No hay una versión más reciente en GitHub.");
+                if (manual) message("Оновлення", "У вас версія " + ReleaseUpdates.installed(this)
+                        + ". Новішої версії на GitHub немає.");
                 return;
             }
             android.content.SharedPreferences updates = ReleaseUpdates.prefs(this);
             if (!manual && result.tag.equals(updates.getString("notified_tag", ""))) return;
             updates.edit().putString("notified_tag", result.tag).apply();
             new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Nueva versión disponible: " + result.tag)
-                    .setMessage("Puedes descargarla desde GitHub o seguir jugando con esta versión. Instala el APK encima "
-                            + "del actual para conservar tus partidas y ajustes.")
-                    .setPositiveButton("Actualizar", (dialog, which) -> openUrl(Uri.parse(result.url)))
-                    .setNegativeButton("Más tarde", null).show();
+                    .setTitle("Доступна нова версія: " + result.tag)
+                    .setMessage("Можна завантажити її з GitHub або продовжити грати в цій версії. Встановіть APK поверх "
+                            + "поточної, щоб зберегти збереження та налаштування.")
+                    .setPositiveButton("Оновити", (dialog, which) -> openUrl(Uri.parse(result.url)))
+                    .setNegativeButton("Пізніше", null).show();
         });
     }
 
@@ -442,7 +442,7 @@ public final class LauncherActivity extends Activity {
      * saved when a developer asks for it.
      */
     private void prepareReport(String crash) {
-        status.setText("Preparando el registro…");
+        status.setText("Підготовка журналу…");
         worker.execute(() -> {
             try {
                 Diagnostics.Issue issue = Diagnostics.issue(this, crash);
@@ -450,20 +450,20 @@ public final class LauncherActivity extends Activity {
                     refresh();
                     if (isFinishing() || isDestroyed()) return;
                     new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                            .setTitle("Reportar en GitHub")
-                            .setMessage("Se abrirá GitHub con las líneas de error del juego ya escritas. Solo tienes que contar qué pasó y pulsar el botón para enviar; no hace falta adjuntar nada.\n\nEl texto será público: incluye el modelo de tu móvil y el registro del juego. Un registro más largo queda copiado, por si te lo piden: basta con pegarlo en un comentario.")
-                            .setPositiveButton("Abrir GitHub", (dialog, which) -> {
+                            .setTitle("Повідомити на GitHub")
+                            .setMessage("Відкриється GitHub із уже вписаними рядками помилок гри. Достатньо описати, що сталося, і натиснути кнопку надсилання; нічого прикріплювати не потрібно.\n\nТекст буде публічним: він містить модель вашого телефона та журнал гри. Довший журнал скопійовано, якщо його попросять: достатньо вставити його в коментар.")
+                            .setPositiveButton("Відкрити GitHub", (dialog, which) -> {
                                 try {
                                     ((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(
                                             android.content.ClipData.newPlainText("log", issue.log));
                                 } catch (RuntimeException ignored) { }  // only a convenience
                                 openUrl(issue.uri);
                             })
-                            .setNeutralButton("Guardar ZIP", (dialog, which) -> saveReportZip())
-                            .setNegativeButton("Cancelar", null).show();
+                            .setNeutralButton("Зберегти ZIP", (dialog, which) -> saveReportZip())
+                            .setNegativeButton("Скасувати", null).show();
                 });
             } catch (Exception error) {
-                main.post(() -> { refresh(); message("Reportar un problema", "No se pudo preparar el registro: " + error.getMessage()); });
+                main.post(() -> { refresh(); message("Повідомити про проблему", "Не вдалося підготувати журнал: " + error.getMessage()); });
             }
         });
     }
@@ -472,16 +472,16 @@ public final class LauncherActivity extends Activity {
         worker.execute(() -> {
             try {
                 String location = Diagnostics.saveToDownloads(this, Diagnostics.createReport(this));
-                main.post(() -> message("Guardar ZIP", "Guardado en: " + location));
+                main.post(() -> message("Зберегти ZIP", "Збережено у: " + location));
             } catch (Exception error) {
-                main.post(() -> message("Reportar un problema", "No se pudo preparar el registro: " + error.getMessage()));
+                main.post(() -> message("Повідомити про проблему", "Не вдалося підготувати журнал: " + error.getMessage()));
             }
         });
     }
 
     private void openUrl(Uri uri) {
         try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); }
-        catch (android.content.ActivityNotFoundException error) { message("GitHub", "No hay un navegador para abrir " + uri); }
+        catch (android.content.ActivityNotFoundException error) { message("GitHub", "Немає браузера, щоб відкрити " + uri); }
     }
 
     // ---- Launch ----------------------------------------------------------------------------------------
@@ -514,9 +514,9 @@ public final class LauncherActivity extends Activity {
         if (code.isEmpty() || key.equals(GameOptions.prefs(this).getString("mods_unsupported_shown", ""))) return false;
         GameOptions.prefs(this).edit().putString("mods_unsupported_shown", key).apply();
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Mods no compatibles")
-                .setMessage(String.format("Estos archivos de la carpeta mods son programas (.asi, .dll o .exe) y no pueden funcionar en Android: el juego es una traducción del ejecutable original. Se ignoran. Los mods de datos (coches, texturas, vinilos...) sí funcionan.\n\n%s", String.join("\n", code)))
-                .setPositiveButton("Jugar así", (dialog, which) -> play())
+                .setTitle("Несумісні моди")
+                .setMessage(String.format("Ці файли в папці mods є програмами (.asi, .dll або .exe) і не можуть працювати на Android: гра — це трансляція оригінального виконуваного файлу. Їх проігноровано. Моди даних (автомобілі, текстури, вініли...) працюють.\n\n%s", String.join("\n", code)))
+                .setPositiveButton("Грати так", (dialog, which) -> play())
                 .show();
         return true;
     }
@@ -526,10 +526,10 @@ public final class LauncherActivity extends Activity {
                 || GameOptions.prefs(this).getBoolean("abi_asked", false)) return false;
         GameOptions.prefs(this).edit().putBoolean("abi_asked", true).apply();
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Versión de 64 bits disponible")
-                .setMessage("Tu teléfono es de 64 bits, pero tienes instalado el APK de 32 bits (armeabi-v7a). El APK arm64 va más rápido y admite drivers Turnip y PanVK. Se instala encima de esta versión y conserva tus partidas y ajustes.")
-                .setPositiveButton("Descargar arm64", (dialog, which) -> openUrl(Uri.parse(ReleaseUpdates.LATEST_PAGE)))
-                .setNegativeButton("Jugar así", (dialog, which) -> play())
+                .setTitle("Доступна 64-бітна версія")
+                .setMessage("Ваш телефон 64-бітний, але встановлено 32-бітний APK (armeabi-v7a). APK arm64 працює швидше й підтримує драйвери Turnip і PanVK. Він встановлюється поверх цієї версії та зберігає збереження й налаштування.")
+                .setPositiveButton("Завантажити arm64", (dialog, which) -> openUrl(Uri.parse(ReleaseUpdates.LATEST_PAGE)))
+                .setNegativeButton("Грати так", (dialog, which) -> play())
                 .show();
         return true;
     }
@@ -543,14 +543,14 @@ public final class LauncherActivity extends Activity {
         if (!weak || !(resolution.equals("100") || resolution.equals("75"))) return false;
         GameOptions.prefs(this).edit().putBoolean("light_settings_asked", true).apply();
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Ajustes para tu teléfono")
-                .setMessage("La GPU de este teléfono no llega a resolución nativa o al 75%: el juego va lento y el sonido se corta. ¿Usar resolución al 50%? Puedes cambiarlo después en Opciones.")
-                .setPositiveButton("Usar ajustes ligeros", (dialog, which) -> {
+                .setTitle("Налаштування для вашого телефона")
+                .setMessage("GPU цього телефона не тягне нативну роздільність або 75%: гра повільна, а звук переривається. Використати роздільність 50%? Потім це можна змінити в параметрах.")
+                .setPositiveButton("Використати легкі налаштування", (dialog, which) -> {
                     GameOptions.prefs(this).edit().putString(GameOptions.RESOLUTION, "50").apply();
                     refreshOptions();
                     play();
                 })
-                .setNegativeButton("Jugar así", (dialog, which) -> play())
+                .setNegativeButton("Грати так", (dialog, which) -> play())
                 .show();
         return true;
     }
@@ -610,7 +610,7 @@ public final class LauncherActivity extends Activity {
     // ---- Widgets ---------------------------------------------------------------------------------------
 
     private void addCheck(String name, boolean ok, boolean required) {
-        TextView row = label((ok ? "✓  " : required ? "✗  " : "!  ") + name + (ok || required ? "" : " · opcional"), 13,
+        TextView row = label((ok ? "✓  " : required ? "✗  " : "!  ") + name + (ok || required ? "" : " · необов’язково"), 13,
                 ok ? 0xFF7CD992 : required ? 0xFFFF6B6B : 0xFFFFC857, false);
         row.setPadding(0, dp(2), 0, dp(2));
         checksList.addView(row);
@@ -684,7 +684,7 @@ public final class LauncherActivity extends Activity {
 
     private void message(String title, String text) {
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle(title).setMessage(text).setPositiveButton("Aceptar", null).show();
+                .setTitle(title).setMessage(text).setPositiveButton("Гаразд", null).show();
     }
 
     private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }

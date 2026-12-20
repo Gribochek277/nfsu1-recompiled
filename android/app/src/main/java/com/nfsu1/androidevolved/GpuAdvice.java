@@ -89,19 +89,19 @@ final class GpuAdvice {
     static String advice(Family family) {
         switch (family) {
             case ADRENO_TURNIP:
-                return "Recomendado para tu Snapdragon: Turnip (Mesa) para Adreno 6xx/7xx si el driver del sistema va lento o con errores gráficos. PanVK no sirve para Adreno.";
+                return "Рекомендовано для вашого Snapdragon: Turnip (Mesa) для Adreno 6xx/7xx, якщо системний драйвер повільний або має графічні помилки. PanVK не підходить для Adreno.";
             case ADRENO_SYSTEM:
-                return "Recomendado: el driver del sistema. Turnip para esta Adreno es experimental.";
+                return "Рекомендовано: системний драйвер. Turnip для цієї Adreno експериментальний.";
             case MALI_VALHALL:
-                return "Recomendado para tu GPU Mali: PanVK (Mesa) si el driver del sistema va lento o con errores gráficos. Turnip no sirve para Mali.";
+                return "Рекомендовано для вашої GPU Mali: PanVK (Mesa), якщо системний драйвер повільний або має графічні помилки. Turnip не підходить для Mali.";
             case MALI_OLDER:
-                return "Recomendado: el driver del sistema. PanVK en Mali-G52/G72/G76 o más antiguas es experimental, y Turnip no sirve para Mali.";
+                return "Рекомендовано: системний драйвер. PanVK на Mali-G52/G72/G76 або старіших експериментальний, а Turnip не підходить для Mali.";
             case POWERVR:
-                return "Recomendado: el driver del sistema. No hay un driver alternativo estable para PowerVR; Turnip y PanVK no funcionan en esta GPU.";
+                return "Рекомендовано: системний драйвер. Стабільного альтернативного драйвера для PowerVR немає; Turnip і PanVK не працюють на цій GPU.";
             case XCLIPSE:
-                return "Recomendado: el driver del sistema. Turnip y PanVK no funcionan en las GPU Xclipse de Samsung.";
+                return "Рекомендовано: системний драйвер. Turnip і PanVK не працюють на GPU Xclipse від Samsung.";
             default:
-                return "Recomendado: el driver del sistema.";
+                return "Рекомендовано: системний драйвер.";
         }
     }
 

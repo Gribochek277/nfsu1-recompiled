@@ -87,23 +87,23 @@ final class GameMods {
     /** One line for reports: the mods the game loads, and the files it cannot use. */
     static String describe(boolean enabled) {
         List<String> names = names();
-        if (names.isEmpty()) return "ninguno";
-        String text = (enabled ? "" : "desactivados; ") + String.join(", ", names);
+        if (names.isEmpty()) return "немає";
+        String text = (enabled ? "" : "вимкнено; ") + String.join(", ", names);
         List<String> code = unsupported();
-        return code.isEmpty() ? text : text + "; no compatibles: " + String.join(", ", code);
+        return code.isEmpty() ? text : text + "; несумісні: " + String.join(", ", code);
     }
 
     private static final String README =
-            "Carpeta de mods de NFS Underground Android Evolved\n\n"
-            + "Pon cada mod en su propia carpeta dentro de esta, con la misma estructura que la carpeta del juego:\n"
-            + "  mods/MiMod/CARS/...\n  mods/MiMod/GLOBAL/...\n"
-            + "El juego lee los archivos del mod en lugar de los originales. La carpeta del juego no se modifica:\n"
-            + "para quitar un mod, borra su carpeta, o desactiva los mods en las opciones del launcher.\n\n"
-            + "- Si dos mods cambian el mismo archivo, gana el que va último por orden alfabético (usa 01_, 02_...).\n"
-            + "- Si el mod viene dentro de otra carpeta (MiMod/Need for Speed/CARS/...), también funciona.\n"
-            + "- Solo funcionan mods de archivos de datos: coches, texturas, vinilos, pistas, idiomas (.bin, .bun, .lzc...).\n"
-            + "  Los mods con .asi, .dll o un .exe modificado no funcionan: el juego es una traducción del speed.exe original.\n"
-            + "- Si el juego se cierra con un mod, desactiva los mods y prueba de nuevo antes de reportarlo.\n\n"
+            "Папка модів NFS Underground Android Evolved\n\n"
+            + "Покладіть кожен мод в окрему папку всередині цієї, з тією самою структурою, що й папка гри:\n"
+            + "  mods/МійМод/CARS/...\n  mods/МійМод/GLOBAL/...\n"
+            + "Гра читає файли мода замість оригінальних. Папка гри не змінюється:\n"
+            + "щоб прибрати мод, видаліть його папку або вимкніть моди в параметрах лаунчера.\n\n"
+            + "- Якщо два моди змінюють один файл, перемагає той, що йде останнім за алфавітом (використовуйте 01_, 02_...).\n"
+            + "- Якщо мод лежить в іншій папці (МійМод/Need for Speed/CARS/...), це теж працює.\n"
+            + "- Працюють лише моди файлів даних: автомобілі, текстури, вініли, траси, мови (.bin, .bun, .lzc...).\n"
+            + "  Моди з .asi, .dll або зміненим .exe не працюють: гра — це трансляція оригінального speed.exe.\n"
+            + "- Якщо гра падає з модом, вимкніть моди й спробуйте ще раз, перш ніж повідомляти про помилку.\n\n"
             + "Mods folder. Put each mod in its own folder here, laid out like the game folder (mods/MyMod/CARS/...).\n"
             + "The game reads the mod's files instead of the originals; the game folder is not changed. When two mods\n"
             + "change the same file, the one whose name sorts last wins. Only data mods work: .asi, .dll and .exe\n"

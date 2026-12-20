@@ -24,34 +24,34 @@ final class GameOptions {
             TEXTURES = "textures", MINIMAP = "minimap", LANGUAGE = "language", GAMEPAD = "gamepad", MODS = "mods";
 
     static final Option[] ALL = {
-            new Option(RESOLUTION, "Resolución interna", "75",
+            new Option(RESOLUTION, "Внутрішня роздільність", "75",
                     new String[] {"100", "75", "50", "720"},
-                    new String[] {"Nativa · máxima calidad", "75% · equilibrada", "50% · máximo rendimiento",
+                    new String[] {"Нативна · максимальна якість", "75% · збалансована", "50% · максимальна продуктивність",
                             "1280×720 · 16:9"}),
-            new Option(FPS, "Límite de FPS", "120",
+            new Option(FPS, "Обмеження FPS", "120",
                     new String[] {"30", "60", "90", "120", "0"},
-                    new String[] {"30 FPS · ahorra batería", "60 FPS", "90 FPS", "120 FPS", "Sin límite"}),
-            new Option(WIDESCREEN, "Pantalla panorámica", "on",
+                    new String[] {"30 FPS · економить батарею", "60 FPS", "90 FPS", "120 FPS", "Без обмеження"}),
+            new Option(WIDESCREEN, "Широкий екран", "on",
                     new String[] {"on", "off"},
-                    new String[] {"HUD y cámara corregidos", "Original 4:3 estirado"}),
-            new Option(MINIMAP, "Minimapa", "top",
+                    new String[] {"HUD і камера виправлені", "Оригінал 4:3 розтягнутий"}),
+            new Option(MINIMAP, "Мінікарта", "top",
                     new String[] {"top", "bottom"},
-                    new String[] {"Arriba a la izquierda", "Abajo a la izquierda (original)"}),
-            new Option(LATENCY, "Sincronía CPU/GPU", "2",
+                    new String[] {"Зверху ліворуч", "Знизу ліворуч (оригінал)"}),
+            new Option(LATENCY, "Синхронізація CPU/GPU", "2",
                     new String[] {"2", "1"},
-                    new String[] {"Rendimiento · CPU y GPU en paralelo", "Baja latencia · menos FPS"}),
-            new Option(TEXTURES, "Texturas comprimidas", "auto",
+                    new String[] {"Продуктивність · CPU і GPU паралельно", "Низька затримка · менше FPS"}),
+            new Option(TEXTURES, "Стиснені текстури", "auto",
                     new String[] {"auto", "cpu"},
-                    new String[] {"Automático · GPU si las soporta", "Convertir en CPU · compatibilidad"}),
+                    new String[] {"Автоматично · GPU, якщо підтримує", "Конвертувати на CPU · сумісність"}),
             // As keyboard: RT accelerates, LT brakes, A handbrake, B nitrous, the
             // layout players expect. The game's own joystick defaults put
             // accelerate/brake on B/A (issue #45).
-            new Option(GAMEPAD, "Mando Bluetooth/USB", "keys",
+            new Option(GAMEPAD, "Геймпад Bluetooth/USB", "keys",
                     new String[] {"keys", "directinput"},
-                    new String[] {"Como teclado · RT acelera, LT frena", "Joystick DirectInput · mapeo del juego"}),
-            new Option(MODS, "Mods (carpeta mods)", "on",
+                    new String[] {"Як клавіатура · RT газ, LT гальмо", "Джойстик DirectInput · розкладка гри"}),
+            new Option(MODS, "Моди (папка mods)", "on",
                     new String[] {"on", "off"},
-                    new String[] {"Activados · se cargan los de la carpeta mods", "Desactivados · juego original"}),
+                    new String[] {"Увімкнено · завантажуються з папки mods", "Вимкнено · оригінальна гра"}),
     };
 
     private static final String PREFS = "nfsu1_game";
