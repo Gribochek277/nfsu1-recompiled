@@ -343,6 +343,14 @@ extern "C" JNIEXPORT void JNICALL Java_com_nfsu1_androidevolved_GameActivity_nat
     if(devices.size()<gamepadDevices.size())gamepadsRemoved=true;
     gamepadDevices=std::move(devices);
 }
+extern "C" JNIEXPORT void JNICALL Java_com_nfsu1_androidevolved_GameActivity_nativeGamepadMap(JNIEnv* env,jclass,jintArray buttons){
+    std::array<int,GamepadInput::ActionCount> map{};
+    jsize count=buttons?env->GetArrayLength(buttons):0;
+    unsigned values=count>0?unsigned(std::min<jsize>(count,jsize(map.size()))):0u;
+    if(values)env->GetIntArrayRegion(buttons,0,jsize(values),map.data());
+    gamepad.setMap(map.data(),values);
+    __android_log_print(ANDROID_LOG_INFO,"NFSU1","Gamepad map: %u button(s) configured",values);
+}
 extern "C" JNIEXPORT void JNICALL Java_com_nfsu1_androidevolved_GameActivity_nativeWidescreen(JNIEnv*,jclass,jboolean enabled){setGuestWidescreen(enabled==JNI_TRUE);}
 extern "C" JNIEXPORT void JNICALL Java_com_nfsu1_androidevolved_GameActivity_nativeMods(JNIEnv*,jclass,jboolean enabled){setGuestMods(enabled==JNI_TRUE);}
 // Minimap at the top-left: the bottom-left corner sits under the steering thumb.

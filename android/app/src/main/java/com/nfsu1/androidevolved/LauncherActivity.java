@@ -227,6 +227,8 @@ public final class LauncherActivity extends Activity {
         optionsList.addView(optionRow("Скинути кеш графіки", "Перегенерувати шейдери", () -> GraphicsCache.prompt(this)));
         for (GameOptions.Option option : GameOptions.ALL)
             optionsList.addView(optionRow(option.title, option.label(GameOptions.get(this, option.key)), () -> chooseOption(option)));
+        optionsList.addView(optionRow("Мапінг геймпада",
+                GameOptions.defaultGamepadMap(this) ? "Стандартний" : "Змінений", this::chooseGamepadMap));
         optionsList.addView(optionRow("Онлайн-сервер", GameOptions.onlineServer(this), this::chooseOnlineServer));
         optionsList.addView(optionRow("Перевірити оновлення",
                 checkingUpdates ? "Перевірка GitHub…" : "Версія " + ReleaseUpdates.installed(this), () -> checkUpdates(true)));
@@ -274,6 +276,45 @@ public final class LauncherActivity extends Activity {
                     GameOptions.set(this, option.key, option.values[which]);
                     dialog.dismiss(); refreshOptions();
                 }).setNegativeButton("Скасувати", null).show();
+    }
+
+    private void chooseGamepadMap() {
+        int[] map = GameOptions.gamepadMap(this);
+        String[] items = new String[GameOptions.GAMEPAD_ACTION_TITLES.length];
+        for (int i = 0; i < items.length; i++)
+            items[i] = GameOptions.GAMEPAD_ACTION_TITLES[i] + ": " + GameOptions.GAMEPAD_BUTTON_NAMES[map[i]];
+        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("Мапінг геймпада")
+                .setMessage("Діє для режиму «Як клавіатура». RT — газ, LT — гальмо.")
+                .setItems(items, (dialog, which) -> chooseGamepadButton(which))
+                .setNeutralButton("Скинути", (dialog, which) -> {
+                    GameOptions.resetGamepadMap(this);
+                    reopenGamepadMap();
+                })
+                .setNegativeButton("Закрити", null)
+                .show();
+    }
+
+    private void chooseGamepadButton(int action) {
+        int checked = GameOptions.gamepadMap(this)[action];
+        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(GameOptions.GAMEPAD_ACTION_TITLES[action])
+                .setSingleChoiceItems(GameOptions.GAMEPAD_BUTTON_NAMES, checked, (dialog, which) -> {
+                    GameOptions.setGamepadButton(this, action, which);
+                    dialog.dismiss();
+                    reopenGamepadMap();
+                })
+                .setNegativeButton("Скасувати", (dialog, which) -> reopenGamepadMap())
+                .setOnCancelListener(dialog -> reopenGamepadMap())
+                .show();
+    }
+
+    private void reopenGamepadMap() {
+        main.post(() -> {
+            if (isFinishing() || isDestroyed()) return;
+            refreshOptions();
+            chooseGamepadMap();
+        });
     }
 
     private void chooseOnlineServer() {
@@ -577,6 +618,7 @@ public final class LauncherActivity extends Activity {
                 .putExtra("backBuffers", Integer.parseInt(GameOptions.get(this, GameOptions.LATENCY)))
                 .putExtra("cpuTextures", GameOptions.get(this, GameOptions.TEXTURES).equals("cpu"))
                 .putExtra("padJoystick", GameOptions.get(this, GameOptions.GAMEPAD).equals("directinput"))
+                .putExtra("gamepadMap", GameOptions.gamepadMap(this))
                 .putExtra("onlineServer", GameOptions.onlineServer(this))
                 .putExtra("driverLoader", loader));
     }

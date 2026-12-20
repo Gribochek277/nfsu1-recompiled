@@ -54,6 +54,53 @@ final class GameOptions {
                     new String[] {"Увімкнено · завантажуються з папки mods", "Вимкнено · оригінальна гра"}),
     };
 
+    // Gamepad button remapping for the keyboard-emulation mode. Buttons are the
+    // native GamepadInput::Button indices: A, B, X, Y, L1, R1, L2, R2, Start.
+    static final String GAMEPAD_MAP = "gamepad_map";
+    static final String[] GAMEPAD_ACTION_TITLES = {
+            "Ручник", "Нітро", "Камера", "Огляд назад", "Передача вгору", "Передача вниз", "Пауза"
+    };
+    static final String[] GAMEPAD_BUTTON_NAMES = {"A", "B", "X", "Y", "LB (L1)", "RB (R1)", "LT (L2)", "RT (R2)", "Start"};
+    static final int[] GAMEPAD_DEFAULT_MAP = {0, 1, 2, 3, 5, 4, 8};
+
+    static int[] gamepadMap(Context context) {
+        int[] map = GAMEPAD_DEFAULT_MAP.clone();
+        String saved = prefs(context).getString(GAMEPAD_MAP, "");
+        if (saved != null && !saved.isEmpty()) {
+            String[] parts = saved.split(",");
+            for (int i = 0; i < map.length && i < parts.length; i++) {
+                try {
+                    int button = Integer.parseInt(parts[i].trim());
+                    if (button >= 0 && button < GAMEPAD_BUTTON_NAMES.length) map[i] = button;
+                } catch (NumberFormatException ignored) { }
+            }
+        }
+        return map;
+    }
+
+    static boolean defaultGamepadMap(Context context) {
+        int[] map = gamepadMap(context);
+        for (int i = 0; i < map.length; i++) if (map[i] != GAMEPAD_DEFAULT_MAP[i]) return false;
+        return true;
+    }
+
+    static void setGamepadButton(Context context, int action, int button) {
+        int[] map = gamepadMap(context);
+        int previous = map[action];
+        for (int i = 0; i < map.length; i++) if (i != action && map[i] == button) map[i] = previous;
+        map[action] = button;
+        StringBuilder saved = new StringBuilder();
+        for (int i = 0; i < map.length; i++) {
+            if (i > 0) saved.append(',');
+            saved.append(map[i]);
+        }
+        prefs(context).edit().putString(GAMEPAD_MAP, saved.toString()).apply();
+    }
+
+    static void resetGamepadMap(Context context) {
+        prefs(context).edit().remove(GAMEPAD_MAP).apply();
+    }
+
     private static final String PREFS = "nfsu1_game";
 
     private GameOptions() {}

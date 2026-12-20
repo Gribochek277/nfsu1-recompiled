@@ -24,6 +24,15 @@ struct GuestPadState {
 class GamepadInput {
 public:
     enum Button : unsigned {A,B,X,Y,L1,R1,L2,R2,Start,Select,ThumbL,ThumbR,Up,Down,Left,Right,ButtonCount};
+    // Driving actions in keyboard-emulation mode; the launcher can remap them
+    // to any of the pad's face/shoulder/Start buttons. Defaults: A handbrake,
+    // B nitrous, X camera, Y look back, R1/L1 shift up/down, Start pause.
+    enum Action : unsigned {Handbrake,Nitrous,Camera,LookBack,ShiftUp,ShiftDown,Pause,ActionCount};
+    void setMap(const int* values,unsigned count){
+        static constexpr unsigned defaults[ActionCount]={A,B,X,Y,R1,L1,Start};
+        for(unsigned i=0;i<ActionCount;++i)
+            map_[i]=i<count&&values[i]>=0&&unsigned(values[i])<ButtonCount?unsigned(values[i]):defaults[i];
+    }
     template<class SetKey>
     bool key(const AInputEvent* event,bool driving,SetKey&& setKey){
         int32_t code=AKeyEvent_getKeyCode(event),action=AKeyEvent_getAction(event);
@@ -75,6 +84,7 @@ public:
     }
 private:
     std::array<bool,ButtonCount> buttons_{};
+    std::array<unsigned,ActionCount> map_{{A,B,X,Y,R1,L1,Start}};
     float stickX_=0,stickY_=0,rightX_=0,rightY_=0,hatX_=0,hatY_=0,leftTrigger_=0,rightTrigger_=0;
     std::array<bool,256> sent_{};
     bool driving_=false,emulate_=true,sentEmulation_=true;
@@ -110,14 +120,16 @@ private:
             // Xbox-style racing on Underground's keyboard defaults (the same keys
             // as the touch controls): RT gas, LT brake/reverse, A handbrake
             // (LShift), B nitrous (Space), X camera (C), Y look back (B),
-            // RB/LB shift up/down (A/Z), Start pause.
+            // RB/LB shift up/down (A/Z), Start pause. The launcher can remap
+            // the button actions through setMap().
             // A must not also send Enter here: Enter is the game's alternate
             // change-camera key, so pressing the handbrake switched the view (#264).
+            auto mapped=[&](Action action){return buttons_[map_[action]];};
             want[0xc8]=up||buttons_[R2]||past(rightTrigger_,0xc8);
             want[0xd0]=down||buttons_[L2]||past(leftTrigger_,0xd0);
-            want[0x2a]=buttons_[A];want[0x39]=buttons_[B];want[0x2e]=buttons_[X];want[0x30]=buttons_[Y];
-            want[0x1e]=buttons_[R1];want[0x2c]=buttons_[L1];
-            want[0x01]=buttons_[Start]||buttons_[Select];
+            want[0x2a]=mapped(Handbrake);want[0x39]=mapped(Nitrous);want[0x2e]=mapped(Camera);want[0x30]=mapped(LookBack);
+            want[0x1e]=mapped(ShiftUp);want[0x2c]=mapped(ShiftDown);
+            want[0x01]=mapped(Pause)||buttons_[Select];
         }else{
             want[0xc8]=up||past(-stickY_,0xc8);want[0xd0]=down||past(stickY_,0xd0);
             // Underground's menus go back with Backspace (the touch "back" key);

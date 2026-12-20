@@ -157,6 +157,7 @@ public final class GameActivity extends NativeActivity {
     private static native void nativeOnlineServer(String host);
     private static native void nativeGamepadConnected(boolean connected);
     private static native void nativeGamepadDevices(int[] ids);
+    private static native void nativeGamepadMap(int[] buttons);
     private static native void nativeMinimapTop(boolean top);
     private static native void nativeBackBuffers(int count);
     private static native void nativeCpuTextures(boolean enabled);
@@ -236,6 +237,9 @@ public final class GameActivity extends NativeActivity {
         nativeBackBuffers(launch.getIntExtra("backBuffers", Integer.parseInt(GameOptions.get(this, GameOptions.LATENCY))));
         nativeCpuTextures(launch.getBooleanExtra("cpuTextures", GameOptions.get(this, GameOptions.TEXTURES).equals("cpu")));
         padJoystick = launch.getBooleanExtra("padJoystick", GameOptions.get(this, GameOptions.GAMEPAD).equals("directinput"));
+        int[] gamepadMap = launch.getIntArrayExtra("gamepadMap");
+        nativeGamepadMap(gamepadMap != null && gamepadMap.length == GameOptions.GAMEPAD_DEFAULT_MAP.length
+                ? gamepadMap : GameOptions.gamepadMap(this));
         String[] loader = launch.getStringArrayExtra("driverLoader");
         if (loader == null || loader.length != 4) loader = GpuDrivers.loaderArguments(this);
         nativeGpuDriver(loader[0], loader[1], loader[2], loader[3]);
