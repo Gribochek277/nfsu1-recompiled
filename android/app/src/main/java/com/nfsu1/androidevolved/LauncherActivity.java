@@ -316,17 +316,49 @@ public final class LauncherActivity extends Activity {
     }
 
     private void chooseGamepadButton(int action) {
-        int checked = GameOptions.gamepadMap(this)[action];
-        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle(GameOptions.GAMEPAD_ACTION_TITLES[action])
-                .setSingleChoiceItems(GameOptions.GAMEPAD_BUTTON_NAMES, checked, (dialog, which) -> {
-                    GameOptions.setGamepadButton(this, action, which);
-                    dialog.dismiss();
-                    reopenGamepadMap();
-                })
-                .setNegativeButton("Скасувати", (dialog, which) -> reopenGamepadMap())
-                .setOnCancelListener(dialog -> reopenGamepadMap())
-                .show();
+        int current = GameOptions.gamepadMap(this)[action];
+        AlertDialog dialog = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(GameOptions.GAMEPAD_ACTION_TITLES[action] + ": " + GameOptions.GAMEPAD_BUTTON_NAMES[current])
+                .setMessage("Натисніть кнопку на геймпаді, щоб призначити її.")
+                .setNegativeButton("Скасувати", (d, which) -> reopenGamepadMap())
+                .setOnCancelListener(d -> reopenGamepadMap())
+                .create();
+        dialog.setOnKeyListener((d, keyCode, event) -> {
+            if (event.getAction() != android.view.KeyEvent.ACTION_DOWN) return false;
+            int button = gamepadButtonFor(event);
+            if (button < 0) return false;
+            if (event.getRepeatCount() > 0) return true;
+            GameOptions.setGamepadButton(this, action, button);
+            d.dismiss();
+            reopenGamepadMap();
+            return true;
+        });
+        dialog.show();
+    }
+
+    /** Gamepad button index for a captured key event (native GamepadInput::Button order). */
+    private static int gamepadButtonFor(android.view.KeyEvent event) {
+        switch (event.getKeyCode()) {
+            case android.view.KeyEvent.KEYCODE_BUTTON_A: case android.view.KeyEvent.KEYCODE_BUTTON_1: return 0;
+            case android.view.KeyEvent.KEYCODE_BUTTON_B: case android.view.KeyEvent.KEYCODE_BUTTON_2: return 1;
+            case android.view.KeyEvent.KEYCODE_BUTTON_X: case android.view.KeyEvent.KEYCODE_BUTTON_3: return 2;
+            case android.view.KeyEvent.KEYCODE_BUTTON_Y: case android.view.KeyEvent.KEYCODE_BUTTON_4: return 3;
+            case android.view.KeyEvent.KEYCODE_BUTTON_L1: case android.view.KeyEvent.KEYCODE_BUTTON_5: return 4;
+            case android.view.KeyEvent.KEYCODE_BUTTON_R1: case android.view.KeyEvent.KEYCODE_BUTTON_6: return 5;
+            case android.view.KeyEvent.KEYCODE_BUTTON_L2: case android.view.KeyEvent.KEYCODE_BUTTON_7: return 6;
+            case android.view.KeyEvent.KEYCODE_BUTTON_R2: case android.view.KeyEvent.KEYCODE_BUTTON_8: return 7;
+            case android.view.KeyEvent.KEYCODE_BUTTON_START: case android.view.KeyEvent.KEYCODE_BUTTON_10: return 8;
+            case android.view.KeyEvent.KEYCODE_BUTTON_SELECT: case android.view.KeyEvent.KEYCODE_BUTTON_9: return 9;
+            case android.view.KeyEvent.KEYCODE_BUTTON_THUMBL: case android.view.KeyEvent.KEYCODE_BUTTON_11: return 10;
+            case android.view.KeyEvent.KEYCODE_BUTTON_THUMBR: case android.view.KeyEvent.KEYCODE_BUTTON_12: return 11;
+            case android.view.KeyEvent.KEYCODE_BACK: {
+                int source = event.getSource();
+                boolean pad = (source & android.view.InputDevice.SOURCE_GAMEPAD) == android.view.InputDevice.SOURCE_GAMEPAD
+                        || (source & android.view.InputDevice.SOURCE_JOYSTICK) == android.view.InputDevice.SOURCE_JOYSTICK;
+                return pad ? 9 : -1;
+            }
+            default: return -1;
+        }
     }
 
     private void reopenGamepadMap() {

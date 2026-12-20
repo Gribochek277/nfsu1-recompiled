@@ -125,7 +125,12 @@ private:
             // the button actions through setMap().
             // A must not also send Enter here: Enter is the game's alternate
             // change-camera key, so pressing the handbrake switched the view (#264).
-            auto mapped=[&](Action action){return buttons_[map_[action]];};
+            auto mapped=[&](Action action){
+                unsigned button=map_[action];
+                if(button==L2)return buttons_[L2]||leftTrigger_>.4f;
+                if(button==R2)return buttons_[R2]||rightTrigger_>.4f;
+                return buttons_[button];
+            };
             want[0xc8]=up||buttons_[R2]||past(rightTrigger_,0xc8);
             want[0xd0]=down||buttons_[L2]||past(leftTrigger_,0xd0);
             want[0x2a]=mapped(Handbrake);want[0x39]=mapped(Nitrous);want[0x2e]=mapped(Camera);want[0x30]=mapped(LookBack);
